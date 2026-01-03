@@ -1,0 +1,73 @@
+@model IEnumerable<FinanceModule.Models.Material>
+
+@{
+    ViewData["Title"] = "Bill of Materials (BOM)";
+}
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <h2><i class="bi bi-diagram-3 me-2"></i>Bill of Materials (BOM)</h2>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="row">
+            @if (Model.Any())
+            {
+                @foreach (var material in Model)
+                {
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card h-100 border-primary">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-box-seam-fill me-2"></i>@material.MaterialCode
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="card-title">@material.MaterialName</h6>
+                                <p class="card-text">
+                                    <span class="badge bg-info">@material.MaterialType.TypeName</span>
+                                    <span class="badge bg-secondary">@material.UnitOfMeasure.UnitCode</span>
+                                </p>
+                                <p class="small text-muted">
+                                    Components: <strong>@material.BOMParents.Count(b => b.IsActive)</strong>
+                                </p>
+                            </div>
+                            <div class="card-footer bg-light">
+                                <div class="btn-group w-100" role="group">
+                                    <a asp-action="Tree" asp-route-id="@material.MaterialId" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-diagram-3 me-1"></i>View Tree
+                                    </a>
+                                    <a asp-action="Manage" asp-route-id="@material.MaterialId" class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-pencil me-1"></i>Manage
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox display-1 text-muted"></i>
+                        <p class="text-muted mt-3">No BOMs found. Create materials and add components to build your first BOM!</p>
+                        <a asp-controller="Materials" asp-action="Index" class="btn btn-primary">
+                            <i class="bi bi-box-seam me-1"></i>Go to Materials
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

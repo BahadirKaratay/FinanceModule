@@ -1,0 +1,64 @@
+@model FinanceModule.Models.Material
+
+@{
+    ViewData["Title"] = "Delete Material";
+}
+
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Delete Material</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-info-circle me-2"></i>Are you sure you want to delete this material?
+                </div>
+
+                <dl class="row">
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.MaterialCode)</dt>
+                    <dd class="col-sm-8"><strong>@Html.DisplayFor(model => model.MaterialCode)</strong></dd>
+
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.MaterialName)</dt>
+                    <dd class="col-sm-8">@Html.DisplayFor(model => model.MaterialName)</dd>
+
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.MaterialType)</dt>
+                    <dd class="col-sm-8">@Html.DisplayFor(model => model.MaterialType.TypeName)</dd>
+
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.UnitOfMeasure)</dt>
+                    <dd class="col-sm-8">@Html.DisplayFor(model => model.UnitOfMeasure.UnitName)</dd>
+
+                    @if (!string.IsNullOrEmpty(Model.GroupCode))
+                    {
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.GroupCode)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.GroupCode)</dd>
+                    }
+
+                    @if (Model.UnitCost.HasValue)
+                    {
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.UnitCost)</dt>
+                        <dd class="col-sm-8">₺@Model.UnitCost.Value.ToString("N2")</dd>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.WarehouseCode))
+                    {
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.WarehouseCode)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.WarehouseCode)</dd>
+                    }
+                </dl>
+
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="MaterialId" />
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i>Delete Material
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

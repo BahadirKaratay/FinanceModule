@@ -1,0 +1,92 @@
+@model FinanceModule.Models.Material
+
+@{
+    ViewData["Title"] = "Create Material";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Create New Material</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="MaterialCode" class="form-label fw-bold"></label>
+                            <input asp-for="MaterialCode" class="form-control" placeholder="e.g., ZY001" />
+                            <span asp-validation-for="MaterialCode" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="MaterialName" class="form-label fw-bold"></label>
+                            <input asp-for="MaterialName" class="form-control" placeholder="e.g., Zeytin Yağı" />
+                            <span asp-validation-for="MaterialName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-bold"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter description..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="MaterialTypeId" class="form-label fw-bold"></label>
+                            <select asp-for="MaterialTypeId" class="form-select" asp-items="ViewBag.MaterialTypeId">
+                                <option value="">-- Select Material Type --</option>
+                            </select>
+                            <span asp-validation-for="MaterialTypeId" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="UnitOfMeasureId" class="form-label fw-bold"></label>
+                            <select asp-for="UnitOfMeasureId" class="form-select" asp-items="ViewBag.UnitOfMeasureId">
+                                <option value="">-- Select Unit --</option>
+                            </select>
+                            <span asp-validation-for="UnitOfMeasureId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label asp-for="GroupCode" class="form-label fw-bold"></label>
+                            <input asp-for="GroupCode" class="form-control" placeholder="e.g., S1, S" />
+                            <span asp-validation-for="GroupCode" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="UnitCost" class="form-label fw-bold"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">₺</span>
+                                <input asp-for="UnitCost" class="form-control" placeholder="0.00" type="number" step="0.01" />
+                            </div>
+                            <span asp-validation-for="UnitCost" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="WarehouseCode" class="form-label fw-bold"></label>
+                            <input asp-for="WarehouseCode" class="form-control" placeholder="e.g., ZY001" />
+                            <span asp-validation-for="WarehouseCode" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Back to List
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>Create Material
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

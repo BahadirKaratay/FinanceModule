@@ -1,0 +1,195 @@
+@model FinanceModule.Models.Material
+
+@{
+    ViewData["Title"] = $"BOM Tree - {Model.MaterialCode}";
+}
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <h2><i class="bi bi-diagram-3 me-2"></i>BOM Tree View</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <a asp-action="Manage" asp-route-id="@Model.MaterialId" class="btn btn-warning">
+            <i class="bi bi-pencil me-1"></i>Manage BOM
+        </a>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to List
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-box-seam-fill me-2"></i>@Model.MaterialCode - @Model.MaterialName
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <strong>Material Type:</strong><br />
+                <span class="badge bg-info">@Model.MaterialType.TypeName</span>
+            </div>
+            <div class="col-md-3">
+                <strong>Unit:</strong><br />
+                <span class="badge bg-secondary">@Model.UnitOfMeasure.UnitCode</span>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.GroupCode))
+            {
+                <div class="col-md-3">
+                    <strong>Group:</strong><br />
+                    <span class="badge bg-warning">@Model.GroupCode</span>
+                </div>
+            }
+        </div>
+
+        <hr />
+
+        <div id="bomTree" class="mt-3"></div>
+
+        <div id="treeLoading" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading BOM structure...</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            loadBOMTree(@Model.MaterialId);
+        });
+
+        function loadBOMTree(materialId) {
+            $.ajax({
+                url: '@Url.Action("GetTreeData", "BOM")/' + materialId,
+                method: 'GET',
+                success: function(data) {
+                    $('#treeLoading').hide();
+                    renderTree(data);
+                },
+                error: function() {
+                    $('#treeLoading').html('<div class="alert alert-danger">Failed to load BOM structure</div>');
+                }
+            });
+        }
+
+        function renderTree(data) {
+            if (!data) {
+                $('#bomTree').html('<div class="alert alert-info">No BOM components found for this material.</div>');
+                return;
+            }
+
+            var html = '<ul class="tree-view">';
+            html += renderNode(data, true);
+            html += '</ul>';
+
+            $('#bomTree').html(html);
+
+            // Add click handlers for expand/collapse
+            $('.tree-toggle').on('click', function(e) {
+                e.preventDefault();
+                $(this).parent().find('> ul').slideToggle(200);
+                $(this).find('i').toggleClass('bi-chevron-down bi-chevron-right');
+            });
+        }
+
+        function renderNode(node, isRoot) {
+            var html = '<li class="tree-node">';
+
+            // Node content
+            html += '<div class="tree-item ' + (isRoot ? 'tree-root' : '') + '">';
+
+            // Expand/collapse icon
+            if (node.children && node.children.length > 0) {
+                html += '<a href="#" class="tree-toggle me-2"><i class="bi bi-chevron-down"></i></a>';
+            } else {
+                html += '<span class="tree-spacer me-2"><i class="bi bi-dot"></i></span>';
+            }
+
+            // Material icon
+            html += '<i class="bi ' + node.icon + ' me-2"></i>';
+
+            // Material name
+            html += '<strong>' + node.text + '</strong>';
+
+            // Quantity (if not root)
+            if (!isRoot && node.quantity) {
+                html += ' <span class="badge bg-success ms-2">' + node.quantity + ' ' + node.unit + '</span>';
+            }
+
+            // Group code
+            if (node.groupCode) {
+                html += ' <span class="badge bg-warning ms-1">' + node.groupCode + '</span>';
+            }
+
+            // Notes
+            if (node.notes) {
+                html += ' <small class="text-muted">(' + node.notes + ')</small>';
+            }
+
+            html += '</div>';
+
+            // Children
+            if (node.children && node.children.length > 0) {
+                html += '<ul class="tree-children">';
+                node.children.forEach(function(child) {
+                    html += renderNode(child, false);
+                });
+                html += '</ul>';
+            }
+
+            html += '</li>';
+            return html;
+        }
+    </script>
+
+    <style>
+        .tree-view {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .tree-children {
+            list-style: none;
+            padding-left: 30px;
+            margin-top: 5px;
+        }
+
+        .tree-node {
+            margin: 5px 0;
+        }
+
+        .tree-item {
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            display: inline-block;
+            min-width: 300px;
+        }
+
+        .tree-root {
+            background-color: #e7f3ff;
+            border-color: #0d6efd;
+            font-size: 1.1em;
+        }
+
+        .tree-toggle {
+            text-decoration: none;
+            color: #0d6efd;
+            font-weight: bold;
+        }
+
+        .tree-toggle:hover {
+            color: #0a58ca;
+        }
+
+        .tree-spacer {
+            display: inline-block;
+            width: 16px;
+        }
+    </style>
+}

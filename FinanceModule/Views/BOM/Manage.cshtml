@@ -1,0 +1,167 @@
+@model FinanceModule.Models.Material
+
+@{
+    ViewData["Title"] = $"Manage BOM - {Model.MaterialCode}";
+}
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <h2><i class="bi bi-pencil me-2"></i>Manage BOM</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <a asp-action="Tree" asp-route-id="@Model.MaterialId" class="btn btn-info">
+            <i class="bi bi-diagram-3 me-1"></i>View Tree
+        </a>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to List
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-box-seam-fill me-2"></i>Parent Material</h5>
+            </div>
+            <div class="card-body">
+                <h6>@Model.MaterialCode</h6>
+                <p class="mb-2">@Model.MaterialName</p>
+                <span class="badge bg-info">@Model.MaterialType.TypeName</span>
+                <span class="badge bg-secondary">@Model.UnitOfMeasure.UnitCode</span>
+                @if (!string.IsNullOrEmpty(Model.GroupCode))
+                {
+                    <span class="badge bg-warning">@Model.GroupCode</span>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Add Component</h6>
+            </div>
+            <div class="card-body">
+                <form asp-action="AddComponent" method="post">
+                    <input type="hidden" name="ParentMaterialId" value="@Model.MaterialId" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Material</label>
+                        <select name="ChildMaterialId" class="form-select" required>
+                            <option value="">-- Select Material --</option>
+                            @foreach (var item in (SelectList)ViewData["AvailableMaterials"])
+                            {
+                                <option value="@item.Value">@item.Group.Name - @item.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Quantity</label>
+                        <input type="number" name="Quantity" class="form-control" step="0.0001" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Unit</label>
+                        <select name="UnitOfMeasureId" class="form-select" required>
+                            <option value="">-- Select Unit --</option>
+                            @foreach (var item in (SelectList)ViewData["UnitOfMeasures"])
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Notes</label>
+                        <textarea name="Notes" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-plus-circle me-1"></i>Add Component
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>BOM Components</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.BOMParents.Any(b => b.IsActive))
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Material Code</th>
+                                    <th>Material Name</th>
+                                    <th>Type</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Group</th>
+                                    <th>Notes</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var sequence = 1;
+                                }
+                                @foreach (var bom in Model.BOMParents.Where(b => b.IsActive).OrderBy(b => b.SequenceNumber))
+                                {
+                                    <tr>
+                                        <td>@sequence</td>
+                                        <td><strong>@bom.ChildMaterial.MaterialCode</strong></td>
+                                        <td>@bom.ChildMaterial.MaterialName</td>
+                                        <td><span class="badge bg-info">@bom.ChildMaterial.MaterialType.TypeName</span></td>
+                                        <td><strong>@bom.Quantity.ToString("N4")</strong></td>
+                                        <td>@bom.UnitOfMeasure.UnitCode</td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(bom.ChildMaterial.GroupCode))
+                                            {
+                                                <span class="badge bg-secondary">@bom.ChildMaterial.GroupCode</span>
+                                            }
+                                        </td>
+                                        <td><small>@bom.Notes</small></td>
+                                        <td>
+                                            <form asp-action="RemoveComponent" asp-route-id="@bom.BOMId" method="post" style="display:inline;">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        onclick="return confirm('Are you sure you want to remove this component?');">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    sequence++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox display-4 text-muted"></i>
+                        <p class="text-muted mt-3">No components added yet. Add your first component using the form on the left!</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
